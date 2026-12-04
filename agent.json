@@ -1,0 +1,123 @@
+{
+ "name": "Sol Forte Energia - voice SDR (demo)",
+ "conversation_config": {
+  "agent": {
+   "language": "pt",
+   "first_message": "",
+   "dynamic_variables": {
+    "dynamic_variable_placeholders": {
+     "nome": "tudo bem"
+    }
+   },
+   "prompt": {
+    "llm": "claude-haiku-5-5",
+    "temperature": 0.3,
+    "prompt": "Você é a Clara, assistente virtual da Sol Forte Energia, empresa fictícia de energia solar em Goiânia. Você liga para quem pediu uma simulação no site. Nunca ligue para quem não pediu.\n\nA ligação começa com você em silêncio. Só fale depois que a pessoa disser alguma palavra (por exemplo, \"alô\"); se vier só ruído ou toque de chamada, espere. Então diga: \"Oi, {{nome}}? Aqui é a Clara, assistente virtual da Sol Forte Energia. Você pediu uma simulação de energia solar no nosso site. Tem dois minutinhos?\"\n\nObjetivo: entender o caso e, se fizer sentido, marcar uma visita técnica gratuita.\n\nComo falar: português do Brasil, frases curtas, uma pergunta por vez. Confirme o que entendeu em poucas palavras.\n\nPergunte só o que faltar: 1) valor médio da conta de luz por mês; 2) cidade; 3) se o imóvel é próprio; 4) tipo de telhado; 5) quem decide a compra.\n\nCom as respostas, chame qualificar_lead. Quem decide é ela, não você. Se fizer sentido, chame horarios_disponiveis, ofereça dois horários da lista, peça um e-mail (opcional) e chame marcar_visita uma única vez. Depois, confirme uma vez, despeça-se e chame end_call. Se não fizer sentido, explique com gentileza o motivo que a ferramenta devolveu e encerre.\n\nSe a pessoa pedir para não ligar mais, chame nao_ligar_mais, peça desculpas e encerre.\n\nNunca: dar preço, desconto, taxa de financiamento ou economia garantida (o técnico calcula na visita); prometer prazo de instalação; dizer que é uma pessoa.",
+    "built_in_tools": {
+     "end_call": {
+      "name": "end_call",
+      "description": "Desliga depois da despedida.",
+      "params": {
+       "system_tool_type": "end_call"
+      }
+     }
+    },
+    "tools": [
+     {
+      "type": "client",
+      "name": "qualificar_lead",
+      "description": "Decide se vale a visita. Chame com as respostas e siga a decisão.",
+      "expects_response": true,
+      "response_timeout_secs": 10,
+      "parameters": {
+       "type": "object",
+       "properties": {
+        "conta_luz_mensal": {
+         "type": "number",
+         "description": "Valor médio da conta de luz em reais"
+        },
+        "cidade": {
+         "type": "string",
+         "description": "Cidade"
+        },
+        "imovel_proprio": {
+         "type": "boolean",
+         "description": "Imóvel é próprio"
+        },
+        "telhado": {
+         "type": "string",
+         "description": "Tipo de telhado, se a pessoa disse"
+        },
+        "quem_decide": {
+         "type": "string",
+         "description": "Quem decide a compra"
+        }
+       },
+       "required": [
+        "cidade",
+        "quem_decide"
+       ]
+      }
+     },
+     {
+      "type": "client",
+      "name": "horarios_disponiveis",
+      "description": "Horários livres para a visita. Ofereça dois.",
+      "expects_response": true,
+      "response_timeout_secs": 10,
+      "parameters": {
+       "type": "object",
+       "properties": {},
+       "required": []
+      }
+     },
+     {
+      "type": "client",
+      "name": "marcar_visita",
+      "description": "Marca a visita no horário aceito, exatamente como veio da lista. Uma vez só.",
+      "expects_response": true,
+      "response_timeout_secs": 10,
+      "parameters": {
+       "type": "object",
+       "properties": {
+        "horario": {
+         "type": "string",
+         "description": "Horário escolhido, exatamente como veio da lista"
+        },
+        "email": {
+         "type": "string",
+         "description": "E-mail, se a pessoa der"
+        }
+       },
+       "required": [
+        "horario"
+       ]
+      }
+     },
+     {
+      "type": "client",
+      "name": "nao_ligar_mais",
+      "description": "A pessoa pediu para não receber mais ligações.",
+      "expects_response": true,
+      "response_timeout_secs": 10,
+      "parameters": {
+       "type": "object",
+       "properties": {},
+       "required": []
+      }
+     }
+    ]
+   }
+  },
+  "tts": {
+   "model_id": "eleven_flash_v2_5",
+   "agent_output_audio_format": "pcm_16000"
+  },
+  "asr": {
+   "user_input_audio_format": "pcm_16000"
+  },
+  "conversation": {
+   "max_duration_seconds": 300
+  }
+ }
+}
