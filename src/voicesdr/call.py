@@ -98,12 +98,12 @@ class Call:
         self.mic = None
         self.speaker = Speaker()
         self.answered, self.done = asyncio.Event(), asyncio.Event()
-        self.expecting = 0.0
+        self.expecting: float | None = None
         self.tools: Tools | None = None
         self.transcript: list[dict] = []
 
     async def on_invite(self, m) -> str | None:
-        if self.pc or time.monotonic() - self.expecting > 60:
+        if self.pc or self.expecting is None or time.monotonic() - self.expecting > 60:
             log.warning("unexpected INVITE: declined")
             return None
         self.pc = RTCPeerConnection()
